@@ -2,9 +2,9 @@ The coreclient stores all of its persistent state in sqlite databases. Sqlite is
 
 # Databases
 
-Upon first startup, the client application creates the client identifier database. Empty at first, this database contains identifiers for all client instances available on the local device. When creating the first client instance, the client's identifier is stored in the client identifier database, before the application creates a separate database with client-specific information and fills it with the initial client data.
+Upon first startup, the client application creates the client identifier database. Empty at first, this database contains identifiers for all client instances available on the local device. When creating the first client instance, the client's identifier is stored in the client identifier database, before the application creates a separate database with client-specific information and fills it with the initial client data. Separation of client data via individual databases allows us to back-up and generally manage data of different local clients individually.
 
-# Database schema
+# Database schema overview
 
 Each client database contains the following tables:
 
@@ -24,12 +24,14 @@ Each client database contains the following tables:
 - queue_ratchets: Key material and sequence numbers for the client's AS and QS queues
 - randomness_seed: The client's current randomness. Updated and queried whenever the client samples randomness.
 
-# Code conventions
+## Consistency
 
-To make changes to the DB schema and individual data types more apparent, each Rust type that is stored in the database has a separate `persistence.rs` file and corresponding module that contains the database logic associated with that type. That file also contains the struct implementation of the `Storable` trait, which in turn contains the table layout for that type.
+The client uses triggers and foreign key constraints in the individual tables to ensure that data is consistent across tables and that orphaned entries do not accumulate.
 
-# Database robustness and integrity
+# Persistence trait
 
-While the properties of an individual data type are typically enforced by Rust. Where possible, properties across all instances of a given (persisted) data type are enforced by sqlite. For example, uniqueness of a struct based on one or more of its fields through the UNIQUE constraint. 
+Each table on the Sqlite side has a corresponding struct on the Rust side of things. Each of these structs implements the `Persistence` trait, which provides a few basic methods and the implementation of which contains the table creation statement. 
 
-Related tables are typically linked using `FOREIGN KEY` constraints and associated actions, but also through TRIGGER statements, for example to ensure that data stays consistent across multiple tables.
+Since the way data is queried from the database depends on the individual struct, such functions are implemented outside of the trait. All persisted structs live in their own Rust module, which in turn has a separate `persistence` submodule that contains any and all database logic.
+
+The client uses the `rusqlite` crate to facilitate interactions with the Sqlite database.
