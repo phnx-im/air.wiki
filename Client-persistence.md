@@ -1,22 +1,28 @@
-The coreclient stores all of its persistent state in sqlite databases. One database (DB) contains information on the clients set up on the system. Additionally, there is one DB per such client.
+The coreclient stores all of its persistent state in sqlite databases. Sqlite is a performant and well-tested database that is the de-facto standard for mobile applications. It is open-source and available for all major plattforms.
 
-# Versioning and migration
+# Databases
 
-Since the format of the individual pieces of data stored in the DB, as well as the schema of the DB itself can change, each database, as well as the code that is creating or modifying it is versioned. 
+Upon first startup, the client application creates the client identifier database. Empty at first, this database contains identifiers for all client instances available on the local device. When creating the first client instance, the client's identifier is stored in the client identifier database, before the application creates a separate database with client-specific information and fills it with the initial client data.
 
-The version of the code is stored as a `const u32` which MUST be updated whenever the format of a piece of stored data, or the schema of the database is changed in a way that is not backwards compatible.
+# Database schema
 
-The version of the database is stored in a dedicated table. The layout of that table MUST remain backwards compatible. Newly created databases are created with the version of the code that created it.
+Each client database contains the following tables:
 
-Whenever a PR to `main` causes the schema of the database or the stored data format to change, the version of the code MUST be incremented by one in the same PR. That PR MUST also add a migration routine that migrates the schema of the database, as well as the data within from the previous version to the new one. That migration routine MUST also increment the version of the database by one.
-
-Whenever the clients establishes a connection with a DB, it first checks if the version of the DB matches that of the code. 
-
-If the DB version is higher than that of the code, the client does not proceed and signals to the user to update the application first.
-
-If the DB version is lower than that of the code, the code executes the migration routine corresponding to the version of the DB. This step is repeated until the DB version is the same as the code version.
-
-If DB version and code version align, the client can continue using the established connection.
+- user_creation_state: Partial user/client data as a user/client is registered with the server to ensure that user/client creation can resume even if the application terminates during creation
+- own_client_info: Basic information relevant to this client such as the client's client id, as well as the URL of the provider's server
+- users: Information specific to individual users (including the user of this client) that the user of this client is aware of such as display names and profile pictures
+- contacts: Additional user-level data of users that the owner of this client has a connection with
+- conversations: Conversation information such as conversation id, associated MLS group id and conversation picture
+- conversation_participation: Pairs of user names and conversation ids that indicate which users participate in which conversation
+- conversation_messages: Messages sent and received in each individual conversation
+- groups: MLS group specific data indexed by the group id of the individual groups
+- group_membership: Data on which clients are members of which groups. This is required in addition to the MLS-based data, as the MLS-based data only contains the members' pseudonyms
+- leaf_keys: Private authentication key material of all groups that the client is a member of
+- client_credentials: Credentials of all clients that this client is aware of
+- as_credentials: AS credentials of all providers that the client is aware of
+- qs_verifying_key: The verifying key of the user's own provider's QS
+- queue_ratchets: Key material and sequence numbers for the client's AS and QS queues
+- randomness_seed: The client's current randomness. Updated and queried whenever the client samples randomness.
 
 # Code conventions
 
