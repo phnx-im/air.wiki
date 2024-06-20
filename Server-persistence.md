@@ -1,4 +1,6 @@
-The server stores its data in a PostgeSQL database that the server connects with via the (local) network.
+The server stores its data in a PostgeSQL database that the server connects with via the (local) network. PostgreSQL is an industry standard and an easy choice as a server database due to its performance, robustness, reliability and full SQL compliance. It's a widely used and well maintained open source software project a large community.
+
+On the Rust side of things, the `sqlx` crate provides excellent support for all features the server requires such as parallel access and transactions.
 
 # Data overview
 
@@ -66,3 +68,11 @@ The server is conceptually split into authentication service (AS), delivery serv
   - Signature public key
   - Signature private key
 - QS configuration
+
+# Consistency
+
+Due to the highly parallel nature of the homeserver and the resulting concurrent access to the database, maintaining consistency across the different datasets is vital. The server achieves this by making use of PostgreSQL's row-locking feature, transactions and cross-table consistency features such as foreign keys.
+
+# Storage provider trait
+
+In contrast to the client, the server has relatively straight-forward state access patterns. For database backend portability and to establish a clean abstraction each of the different services interacts with the database through a `StorageProvider` trait that provides the necessary functions to access the individual types of state.
