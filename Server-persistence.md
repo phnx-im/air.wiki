@@ -8,6 +8,8 @@ The server is conceptually split into authentication service (AS), delivery serv
 
 ## AS data
 
+The AS stores user and client data indexed by the users' real user names (or client IDs containing them). Additionally, it stores the key material it uses to sign client credentials and Privacy Pass tokens. The AS also maintains queues for each client for use in the connection establishment process.
+
 - User records
   - User name
   - OPAQUE server registration
@@ -37,6 +39,8 @@ The server is conceptually split into authentication service (AS), delivery serv
 
 # DS data
 
+The DS only stores the MLS group data of its users, which is encrypted at rest. It also keeps a record of which group IDs have been claimed by users for later use, although that data is relatively ephemeral.
+
 - Own domain
 - Group IDs
   - Reserved group IDs
@@ -46,6 +50,8 @@ The server is conceptually split into authentication service (AS), delivery serv
   - Deleted queue IDs
 
 # QS data
+
+The main purpose of the QS is to maintain the regular message queues for its clients, as well as the add packages that clients can use to add one-another to groups. Note that in contrast to the AS, the user and client IDs stored by the QS are pseudonymous and not linked to the "real" IDs and user names stored by the AS.
 
 - User record
   - User ID
