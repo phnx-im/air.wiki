@@ -81,4 +81,4 @@ Due to the highly parallel nature of the homeserver and the resulting concurrent
 
 # Storage provider trait
 
-In contrast to the client, the server has relatively straight-forward state access patterns. For database backend portability and to establish a clean abstraction each of the different services interacts with the database through a `StorageProvider` trait that provides the necessary functions to access the individual types of state.
+In contrast to the client, the server has a limited number of relatively straight-forward state access patterns. For database backend portability and to establish a clean abstraction each of the different services interacts with the database through a `StorageProvider` trait that provides the necessary functions to access the individual types of state. The trait has allowed us to experiment with other backends such as sqlite, or an in-memory backend for testing.
