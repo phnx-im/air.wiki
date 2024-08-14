@@ -109,7 +109,7 @@ impl From<StorableCredential> for Credential {
         CredentialV1(credential_v1) => {
           Credential {
             identity: credential_v1.identity,
-            signature_scheme: SignatureSchem::default()
+            signature_scheme: SignatureSchem::default(),
             public_key: credential_v1.public_key
           }
         },
