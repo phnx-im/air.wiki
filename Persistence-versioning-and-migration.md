@@ -62,7 +62,7 @@ trait Storable: Serialize + DeserializeOwned + Sized {
   fn deserialize(bytes: &[u8]) -> Result<Self, serde::Error> { ... }
 }
 
-impl Storable for StorableCredential
+impl Storable for StorableCredential {}
 ```
 
 If a `StorableCredential` is deserialized, the application first has to turn it into a `Credential` before it can access any of the fields.
