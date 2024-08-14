@@ -43,8 +43,8 @@ Say there is a struct `Credential`, which is serialized and stored in the DB as 
 ```rust
 #[derive(Serialize, Deserialize)]
 struct Credential {
-	identity: String,
-	public_key: PublicKey,
+  identity: String,
+  public_key: PublicKey,
 }
 ```
 
@@ -53,7 +53,7 @@ The credential is not serialized directly. Instead, the application serializes a
 ```rust
 #[derive(Serialize, Deserialize)]
 enum StorableCredential {
-	CredentialV1(Credential)
+  CredentialV1(Credential)
 }
 
 trait Storable: Serialize + DeserializeOwned + Sized {
@@ -82,21 +82,21 @@ If we now change the `Credential` struct, for example, because we want to introd
 ```rust
 #[derive(Serialize, Deserialize)]
 struct CredentialV1 {
-	identity: String,
-	public_key: PublicKey,
+  identity: String,
+  public_key: PublicKey,
 }
 
 #[derive(Serialize, Deserialize)]
 struct Credential {
-	identity: String,
-	signature_scheme: SignatureScheme,
-	public_key: PublicKey,
+  identity: String,
+  signature_scheme: SignatureScheme,
+  public_key: PublicKey,
 }
 
 #[derive(Serialize, Deserialize)]
 enum StorableCredential {
-	CredentialV1(CredentialV1),
-	CredentialV2(Credential)
+  CredentialV1(CredentialV1),
+  CredentialV2(Credential)
 }
 ```
 
