@@ -1,5 +1,3 @@
-# IP-Based Rate Limiting Strategy
-
 **IP-based rate limiting** is a technique used to restrict the number of requests a user (identified by their IP address) can make to a server in a specific time frame. It plays a crucial role in:
 
 - **Mitigating abuse** (e.g., brute-force attacks)
